@@ -1,5 +1,6 @@
 # Changelog
 
+- P113: The manifest test checks that the plugin declares no exposes.dom and that each element the page and the sections register is a declared element entry.
 - P137: The version is 0.0.30, which releases P135 and P136.
 - P136: The 탭 section reads each tab of `core.grid` by its member `tab` and selects the row of the tab whose `active` is true, so it lists the browser tabs of the card instead of `브라우저 탭 없음`. Verification: Red with a fixture in the shape of `core.grid` (`items: []`), then Green (197 of 197).
 - P135: The address field shows its focus with a border of the theme width in the focus color, and no default focus ring of WebKit. Verification: Red then Green of `test/address-focus.test.mjs`, and `pnpm test`.

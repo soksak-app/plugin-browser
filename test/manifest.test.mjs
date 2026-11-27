@@ -68,3 +68,16 @@ test("the section views declare the status browser.section and the element names
     assert.equal(elements[name]?.many, true, `${name} is declared as a list`);
   }
 });
+
+// The exposure kind dom is removed by core F502-13: core refuses exposes.dom, so an exposed element is declared in exposes.element.
+// Each element that the page registers through expose.element (ui/browser.js and ui/section-view.js) is a declared element entry.
+test("the manifest declares no exposes.dom, and every registered element name is a declared element entry", () => {
+  assert.equal(manifest.exposes.dom, undefined, "exposes.dom is removed; an exposed element is declared in exposes.element");
+  const declared = new Set(manifest.exposes.element.map((entry) => entry.name));
+  const browser = readFileSync(new URL("../ui/browser.js", import.meta.url), "utf8");
+  const section = readFileSync(new URL("../ui/section-view.js", import.meta.url), "utf8");
+  const registered = [...browser.matchAll(/exposure\.element\("([^"]+)"/g)].map((match) => match[1]);
+  registered.push(...[...section.matchAll(/"(browser\.section\.[a-z]+)"/g)].map((match) => match[1]));
+  assert.ok(registered.length > 0, "the page registers element names");
+  for (const name of registered) assert.ok(declared.has(name), `${name} is registered but not declared in exposes.element`);
+});

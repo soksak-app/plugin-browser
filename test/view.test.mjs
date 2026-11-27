@@ -74,6 +74,37 @@ test("a browser.navigate run through the channel loads the document region", asy
   assert.deepEqual(region.loads, ["https://home.test/", "https://example.test/"]);
 });
 
+test("a browser.boxes run through the channel asks the document region for the boxes and replies with its report", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  // The region answers the box query with its report, which the command replies with unchanged.
+  assert.deepEqual(await view.request("browser.boxes", { selector: "h1", properties: ["font-size"] }), {
+    total: 1, truncated: false, boxes: [{ x: 10, y: 40, width: 100, height: 20, style: { "font-size": "13px" } }],
+  });
+  assert.deepEqual(region.boxRequests, [{ selector: "h1", properties: ["font-size"] }]);
+});
+
+test("browser.boxes refuses a missing selector before the document region is asked", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await assert.rejects(view.request("browser.boxes", { properties: [] }), /browser\.boxes requires a selector/);
+  await assert.rejects(view.request("browser.boxes", { selector: "", properties: [] }), /browser\.boxes requires a selector/);
+  assert.deepEqual(region.boxRequests, []);
+});
+
+test("a refusal of the document region for a box query reaches the caller of browser.boxes", async (t) => {
+  const region = createRegion();
+  region.boxRefuse = "invalid selector [: unexpected token";
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await assert.rejects(view.request("browser.boxes", { selector: "[", properties: [] }), /invalid selector \[: unexpected token/);
+});
+
 test("a document state updates the tab reports and the address field", async (t) => {
   const view = await openTab(t);
   await view.load(TAB_PAGE);

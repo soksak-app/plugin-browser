@@ -108,7 +108,8 @@ export const documentState = (url, change = {}) => ({
  */
 export function createRegion({ history = false, restoredState = null } = {}) {
   // refuse, when set, makes the next subscribe fail with its text, as a region that refuses the subscription.
-  const region = { name: "page", history, restoredState, refuse: null, view: null, loads: [], zooms: [], subscriptions: [], unsubscribed: [] };
+  // boxRefuse, when set, makes the next boxes call fail with its text; boxRequests records the selector and properties of each call.
+  const region = { name: "page", history, restoredState, refuse: null, boxRefuse: null, boxRequests: [], view: null, loads: [], zooms: [], subscriptions: [], unsubscribed: [] };
   // The handlers of the operations of the region, each named as the call of the view (document.<operation>) with its params.
   region.handlers = {
     attach: () => ({ history: region.history }),
@@ -124,6 +125,12 @@ export function createRegion({ history = false, restoredState = null } = {}) {
       return null;
     },
     go: () => null,
+    // The box reply of the host (docs/spec/native-surfaces.md#box-query): one match of its selector with its border box and its computed style.
+    boxes: ({ selector, properties }) => {
+      region.boxRequests.push({ selector, properties });
+      if (region.boxRefuse !== null) throw new Error(region.boxRefuse);
+      return { total: 1, truncated: false, boxes: [{ x: 10, y: 40, width: 100, height: 20, style: Object.fromEntries(properties.map((name) => [name, "13px"])) }] };
+    },
     post: () => null,
     subscribe: ({ stream }) => {
       if (region.refuse !== null) throw new Error(region.refuse);

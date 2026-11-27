@@ -142,6 +142,8 @@ export function createViewBridge({ handler, report }) {
       reload: () => operation("go", { reload: true }),
       stop: () => operation("go", { stop: true }),
       entry: (delta) => operation("go", { delta }),
+      // The box query is a call of the document region that the host answers once with its report or its refusal (core docs/spec/native-surfaces.md#box-query).
+      boxes: (selector, properties = []) => operation("boxes", { selector, properties }),
       // The subscription resolves with its handle, which closes the subscription with the unsubscribe operation of the region.
       async subscribe(stream, listener) {
         const handle = await operation("subscribe", { stream });

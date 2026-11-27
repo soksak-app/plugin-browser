@@ -21,6 +21,10 @@ A read of `browser.elements` or `browser.requests` that no watch serves opens a 
 
 A region without a document has no stream message, so its read is the empty value at once. The subscription of the read is closed when the read ends.
 
+## Box query
+
+`browser.boxes {selector, properties}` asks the document region for the boxes of the elements that match `selector` and for the computed values of the names in `properties` (core `docs/spec/native-surfaces.md#box-query`). The command answers with the reply of the region, `{total, truncated, boxes}`, unchanged. An absent `selector` or an empty one is refused by the command before the region is asked, with `browser.boxes requires a selector, not <value>`. The refusal of the region, such as `invalid selector <selector>: <message>` or `unknown style property <name>`, rejects the call with that text. The call is a single request: it starts no subscription and no timer, and it waits for the reply or the refusal only, as the other calls of this page do.
+
 ## Tests
 
 No test judges by time. The tests start no timer, mock no timer, set no time limit of their own and settle by no count of turns. The fake hosts record each occurrence that the page causes: each message that the page sends, each record of the host and each message that the host delivers. A test waits for the occurrence or the state that it asserts, in the turn in which it is recorded. A test that asserts an absence first waits for the occurrence that ends the handling, such as the reply of the command, and then asserts the absence. A wait ends only by its occurrence. The limit of the test runner, `--test-timeout=120000` in the test script of `package.json`, ends a test whose occurrence does not come, as each core test has its limit: the runner fails that test with its name.

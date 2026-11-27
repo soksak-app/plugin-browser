@@ -406,6 +406,11 @@ export async function mount(root, context) {
   context.exposure.command("browser.forward", reported("browser.forward", navigated(() => region.forward())));
   context.exposure.command("browser.reload", reported("browser.reload", navigated(() => region.reload())));
   context.exposure.command("browser.stop", reported("browser.stop", () => region.stop()));
+  // A box query is answered by the document region once, with the reply or the refusal of the host (docs/spec/calls.md#box-query).
+  context.exposure.command("browser.boxes", reported("browser.boxes", ({ selector, properties = [] }) => {
+    if (typeof selector !== "string" || selector === "") throw new Error(`browser.boxes requires a selector, not ${JSON.stringify(selector)}`);
+    return region.boxes(selector, properties);
+  }));
   // A row of the 탭 section selects its tab through core.tab.select, with the identifiers of its request.
   context.exposure.command("browser.tab.select", reported("browser.tab.select", ({ tab }, options) => {
     if (typeof tab !== "string" || tab === "") throw new Error(`browser.tab.select requires a tab, not ${JSON.stringify(tab)}`);

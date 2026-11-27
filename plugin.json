@@ -56,14 +56,29 @@
       "unload": { "format": 1, "maxBytes": 16384 }
     }
   ],
-  "settings": {
-    "home": {
-      "label": "홈 주소",
-      "description": "새 브라우저 카드가 처음 여는 http 또는 https 주소다. 비우면 주소 입력 안내로 시작한다.",
-      "type": "address",
-      "default": ""
+  "settings": [
+    {
+      "id": "browser",
+      "label": "브라우저",
+      "description": "새 브라우저 카드가 처음 여는 주소를 정한다.",
+      "sections": [
+        {
+          "id": "start",
+          "label": "시작",
+          "items": [
+            {
+              "component": "Text",
+              "label": "홈 주소",
+              "description": "새 브라우저 카드가 처음 여는 http 또는 https 주소다. 비우면 주소 입력 안내로 시작한다.",
+              "key": "home",
+              "default": "",
+              "kind": "address"
+            }
+          ]
+        }
+      ]
     }
-  },
+  ],
   "exposes": {
     "status": [
       {

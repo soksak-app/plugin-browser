@@ -20,7 +20,8 @@ test("every control names a declared element entry and a declared command", () =
 test("the document region is a declared element entry and the start address is the home setting", () => {
   assert.match(source, /browser.document/);
   assert.equal(manifest.home, undefined);
-  assert.deepEqual(manifest.settings.home, { label: "홈 주소", description: manifest.settings.home.description, type: "address", default: "" });
+  const home = manifest.settings[0].sections[0].items[0];
+  assert.deepEqual(home, { component: "Text", key: "home", label: "홈 주소", description: home.description, kind: "address", default: "" });
   assert.deepEqual(names("commands"), ["browser.content.read", "browser.history.go", "browser.address.select", "browser.navigate", "browser.back", "browser.forward", "browser.reload", "browser.stop", "browser.boxes", "browser.tab.select"]);
   assert.deepEqual(names("status"), ["browser.location", "browser.address.text", "browser.history", "browser.elements", "browser.requests", "browser.tabs", "browser.section"]);
 });

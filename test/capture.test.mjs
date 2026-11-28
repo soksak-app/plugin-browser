@@ -10,7 +10,6 @@ test("the browser declares browser.capture with the still mode and a result that
   assert.ok(command, "plugin.json declares no browser.capture");
   assert.ok(command.params.properties.mode.enum.includes("still"), "the mode enum has no still");
   assert.deepEqual(command.params.required, ["mode"]);
-  assert.deepEqual(command.result.required, ["path"]);
   assert.deepEqual(command.result.properties.path, { type: "string" });
 });
 
@@ -18,5 +17,16 @@ test("the browser declares browser.capture with the still mode and a result that
 test("the browser declares browser.capture with the scroll mode beside the still mode", () => {
   const command = manifest.exposes.commands.find((entry) => entry.name === "browser.capture");
   assert.ok(command, "plugin.json declares no browser.capture");
-  assert.deepEqual(command.params.properties.mode.enum, ["still", "scroll"]);
+  assert.deepEqual(command.params.properties.mode.enum, ["still", "scroll", "sequence"]);
+});
+
+// The sequence mode (docs/spec/capture.md#sequence): the interval and the bounds are params, and the result lists the frames and their count.
+test("the browser declares browser.capture with the sequence params and a result that lists the frames", () => {
+  const command = manifest.exposes.commands.find((entry) => entry.name === "browser.capture");
+  assert.ok(command, "plugin.json declares no browser.capture");
+  assert.deepEqual(command.params.properties.every, { type: "number" });
+  assert.deepEqual(command.params.properties.count, { type: "integer" });
+  assert.deepEqual(command.params.properties.for, { type: "number" });
+  assert.deepEqual(command.result.properties.frames, { type: "array", items: { type: "string" } });
+  assert.deepEqual(command.result.properties.count, { type: "integer" });
 });

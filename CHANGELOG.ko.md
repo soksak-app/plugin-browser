@@ -1,5 +1,6 @@
 # 변경 기록
 
+- P129.2: `browser.capture {mode: "sequence"}`를 `every`, `count`, `for` 파라미터와 함께 선언하고, 결과가 `frames`와 `count`를 나열한다. 명령은 파라미터를 core의 영역 캡처에 넘기고, core는 간격마다 PNG 한 장을 `<config-dir>/logs/captures/` 아래에 쓰며 `{frames, count}`를 반환한다. `count`나 `for`가 없는 sequence는 영역에 묻기 전에 거부하고, 호스트가 디스플레이 최솟값보다 작은 간격을 거부한 오류는 호출자에게 그대로 전달한다. 결과 스키마는 sequence가 프레임으로 응답하고 정지·스크롤 캡처가 경로로 응답하므로 더 이상 `path`를 요구하지 않는다. 정지 테스트는 요구 조건 대신 속성을 확인한다. 검증: `test/capture.test.mjs`와 `test/view.test.mjs`를 Red 후 Green으로 확인했다. core가 영역 캡처를 공개할 때까지 이 항목은 미공개다.
 - P129.3: `browser.capture {mode: "scroll"}`를 정지 모드와 함께 선언하고, mode를 core의 영역 캡처에 넘긴다. core는 문서 전체를 이은 PNG 한 장을 `<config-dir>/logs/captures/` 아래에 쓴다. 선언되지 않은 mode는 거부하고, 주소가 없으면 정지 모드처럼 `empty document` 오류를 낸다. 검증: `test/capture.test.mjs`, `test/view.test.mjs`, `test/manifest.test.mjs`를 Red 후 Green으로 확인했다. 이 캡처를 공개하는 core 릴리스 전까지 unreleased다.
 - P129.1: `plugin.json`이 명령 `browser.capture {mode: "still"}`를 선언하고, 처리기가 문서 영역의 캡처로 영역 뷰포트의 PNG 한 장을 `<config-dir>/logs/captures/`에 쓰며 `{path}`를 반환한다. 영역이 주소 없이 열려 있으면 `empty document` 오류를 낸다. 선언되지 않은 mode는 영역에 묻기 전에 거부한다. 검증: `test/capture.test.mjs`와 `test/view.test.mjs`를 Red 후 Green으로 확인했다. 이 캡처를 공개하는 core 릴리스 전까지 unreleased다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.

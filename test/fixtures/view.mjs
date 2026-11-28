@@ -132,13 +132,19 @@ export function createRegion({ history = false, restoredState = null } = {}) {
       return { total: 1, truncated: false, boxes: [{ x: 10, y: 40, width: 100, height: 20, style: Object.fromEntries(properties.map((name) => [name, "13px"])) }] };
     },
     // The capture of the host (docs/spec/native-surfaces.md#region-capture): the still and scroll modes write one PNG under the configuration
-    // folder and answer its path; the path is named by the mode and the number of the capture. captureRefuse, when set, makes the capture
-    // fail with its text.
+    // folder and answer its path; the path is named by the mode and the number of the capture. The sequence mode answers its frames and their
+    // count: count, or the number of intervals of the for bound. captureRefuse, when set, makes the capture fail with its text.
     capture: ({ options }) => {
       region.captureRequests.push(options);
       if (region.captureRefuse !== null) throw new Error(region.captureRefuse);
+      const n = region.captureRequests.length;
+      if (options.mode === "sequence") {
+        const count = options.count ?? Math.floor(options.for / options.every);
+        const frames = Array.from({ length: count }, (_, index) => `/config/logs/captures/sequence-${n}-${index + 1}.png`);
+        return { frames, count };
+      }
       if (options.mode !== "still" && options.mode !== "scroll") throw new Error(`capture mode ${options.mode} is not served`);
-      return { path: `/config/logs/captures/${options.mode}-${region.captureRequests.length}.png` };
+      return { path: `/config/logs/captures/${options.mode}-${n}.png` };
     },
     post: () => null,
     subscribe: ({ stream }) => {

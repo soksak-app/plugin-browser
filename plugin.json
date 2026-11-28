@@ -299,13 +299,22 @@
       },
       {
         "name": "browser.capture",
-        "description": "Writes one PNG under the logs/captures folder of the configuration directory and returns {path} of the written file: mode still is the region viewport at device pixels, and mode scroll is one PNG of the whole document. Fails with the error empty document while the region shows no address.",
+        "description": "Writes PNG files under the logs/captures folder of the configuration directory. Mode still writes the region viewport at device pixels and returns {path}; mode scroll writes one PNG of the whole document and returns {path}; mode sequence writes one PNG per every milliseconds until count frames or for milliseconds, and returns {frames, count}. Fails with the error empty document while the region shows no address.",
         "params": {
           "type": "object",
           "properties": {
             "mode": {
               "type": "string",
-              "enum": ["still", "scroll"]
+              "enum": ["still", "scroll", "sequence"]
+            },
+            "every": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "for": {
+              "type": "number"
             }
           },
           "required": ["mode"]
@@ -315,9 +324,17 @@
           "properties": {
             "path": {
               "type": "string"
+            },
+            "frames": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "count": {
+              "type": "integer"
             }
-          },
-          "required": ["path"]
+          }
         }
       },
       {

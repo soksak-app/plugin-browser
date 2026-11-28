@@ -412,12 +412,15 @@ export async function mount(root, context) {
     return region.boxes(selector, properties);
   }));
   // A still capture writes one PNG of the region viewport, and a scroll capture one stitched PNG of the document, through the capture of the
-  // document region, which names the written file (docs/spec/capture.md). The command refuses a mode that it does not declare and a region
-  // without an address.
-  context.exposure.command("browser.capture", reported("browser.capture", ({ mode }) => {
-    if (mode !== "still" && mode !== "scroll") throw new Error(`browser.capture mode ${mode} is not declared`);
+  // document region, which names the written file (docs/spec/capture.md). A sequence captures frames every interval until its count or its for
+  // bound, and the document region answers their paths. The command refuses a mode that it does not declare, a sequence without a bound, and a
+  // region without an address; the host refuses an interval below the minimum of the display.
+  context.exposure.command("browser.capture", reported("browser.capture", (params) => {
+    const { mode } = params;
+    if (mode !== "still" && mode !== "scroll" && mode !== "sequence") throw new Error(`browser.capture mode ${mode} is not declared`);
+    if (mode === "sequence" && params.count === undefined && params.for === undefined) throw new Error("browser.capture sequence requires count or for");
     if ((region.state?.url ?? "") === "") throw new Error("empty document");
-    return region.capture({ mode });
+    return region.capture(mode === "sequence" ? params : { mode });
   }));
   // A row of the 탭 section selects its tab through core.tab.select, with the identifiers of its request.
   context.exposure.command("browser.tab.select", reported("browser.tab.select", ({ tab }, options) => {

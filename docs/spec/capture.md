@@ -2,7 +2,7 @@
 
 [한국어](capture.ko.md)
 
-The command `browser.capture` writes a PNG image of the document region of the browser surface. This page states the still and scroll modes. The sequence mode is specified when its item runs.
+The command `browser.capture` writes a PNG image of the document region of the browser surface. This page states the still, scroll and sequence modes.
 
 ## Still
 
@@ -23,3 +23,14 @@ The command `browser.capture` writes a PNG image of the document region of the b
 - The host writes the file under `<config-dir>/logs/captures/`, as for the still mode.
 - The plugin holds no capture logic. The stitching comes from the document region capture of core, which the native capture module composes.
 - The command fails with the error `empty document` while `browser.location` reports no address.
+
+## Sequence
+
+`browser.capture` takes `{mode: "sequence", every, count}`, `{mode: "sequence", every, for}`, or both, and returns `{frames, count}`, where `frames` lists the PNG paths in capture order and `count` is their number.
+
+- `every` is the interval between two captures in milliseconds. The command requires `every`, `count` or `for`, and the sequence ends at the first bound that it reaches: `count` captures, or `for` milliseconds from its start. A request without `every`, or without `count` and `for`, fails before the document region is asked.
+- The host refuses an `every` below the minimum of the window's display, and the error names that minimum. The host reads the minimum at the request; the plugin holds no frame time.
+- The host writes each frame under `<config-dir>/logs/captures/`, as for the still mode, and names it `<stem>-<n>.png` with `n` counted from 1 in capture order.
+- A frame that fails to write ends the request with that error. The error names the frames written before it.
+- The command fails with the error `empty document` while `browser.location` reports no address.
+- The plugin holds no capture logic. The frames come from the document region capture of core, which paces them by the display frames of the window.

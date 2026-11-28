@@ -127,13 +127,64 @@ test("browser.capture fails with empty document while the region shows no addres
   assert.deepEqual(region.captureRequests, []);
 });
 
+// The sequence mode (docs/spec/capture.md#sequence): the command passes the interval and the bound to the region and replies with the frames.
+test("a browser.capture sequence run passes the interval and the count and replies with the frames and their count", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  assert.deepEqual(await view.request("browser.capture", { mode: "sequence", every: 100, count: 3 }), {
+    frames: ["/config/logs/captures/sequence-1-1.png", "/config/logs/captures/sequence-1-2.png", "/config/logs/captures/sequence-1-3.png"],
+    count: 3,
+  });
+  assert.deepEqual(region.captureRequests, [{ mode: "sequence", every: 100, count: 3 }]);
+});
+
+// The for bound ends the sequence at its time: the command passes the bound unchanged, and the region answers the frames it captured.
+test("a browser.capture sequence run bounded by for passes the bound to the region", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  assert.deepEqual(await view.request("browser.capture", { mode: "sequence", every: 100, for: 300 }), {
+    frames: ["/config/logs/captures/sequence-1-1.png", "/config/logs/captures/sequence-1-2.png", "/config/logs/captures/sequence-1-3.png"],
+    count: 3,
+  });
+  assert.deepEqual(region.captureRequests, [{ mode: "sequence", every: 100, for: 300 }]);
+});
+
+// A sequence without a bound has no end, so the command refuses it before the document region is asked.
+test("browser.capture refuses a sequence without count or for before the document region is asked", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  await assert.rejects(view.request("browser.capture", { mode: "sequence", every: 100 }), /browser\.capture sequence requires count or for/);
+  assert.deepEqual(region.captureRequests, []);
+});
+
+// An every below the minimum of the display is refused by the host, and the error names that minimum to the caller.
+test("a browser.capture sequence refused for an every below the display minimum names the minimum to the caller", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  region.captureRefuse = "every 5 ms is below the minimum 16.7 ms of the display of the window";
+  await assert.rejects(view.request("browser.capture", { mode: "sequence", every: 5, count: 3 }), /below the minimum 16\.7 ms/);
+  assert.deepEqual(region.captureRequests, [{ mode: "sequence", every: 5, count: 3 }]);
+});
+
 test("browser.capture refuses a mode that the command does not declare before the document region is asked", async (t) => {
   const region = createRegion();
   const view = await openTab(t, { region });
   await view.load(TAB_PAGE);
   await view.logged("plugin.browser.start");
   await pushState(view, documentState("https://example.test/"));
-  await assert.rejects(view.request("browser.capture", { mode: "sequence" }), /browser\.capture mode sequence is not declared/);
+  await assert.rejects(view.request("browser.capture", { mode: "video" }), /browser\.capture mode video is not declared/);
   assert.deepEqual(region.captureRequests, []);
 });
 

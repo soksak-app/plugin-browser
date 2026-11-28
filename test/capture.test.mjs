@@ -13,3 +13,10 @@ test("the browser declares browser.capture with the still mode and a result that
   assert.deepEqual(command.result.required, ["path"]);
   assert.deepEqual(command.result.properties.path, { type: "string" });
 });
+
+// The scroll mode (docs/spec/capture.md#scroll): the same command, whose result names the one stitched PNG of the document.
+test("the browser declares browser.capture with the scroll mode beside the still mode", () => {
+  const command = manifest.exposes.commands.find((entry) => entry.name === "browser.capture");
+  assert.ok(command, "plugin.json declares no browser.capture");
+  assert.deepEqual(command.params.properties.mode.enum, ["still", "scroll"]);
+});

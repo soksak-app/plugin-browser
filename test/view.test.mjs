@@ -97,6 +97,26 @@ test("a browser.capture run through the channel captures the region and replies 
   assert.deepEqual(region.captureRequests, [{ mode: "still" }]);
 });
 
+// The scroll capture (docs/spec/capture.md#scroll): the host steps the document and stitches one PNG; the command passes the mode and returns its path.
+test("a browser.capture scroll run captures the whole document and replies with the stitched path", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  assert.deepEqual(await view.request("browser.capture", { mode: "scroll" }), { path: "/config/logs/captures/scroll-1.png" });
+  assert.deepEqual(region.captureRequests, [{ mode: "scroll" }]);
+});
+
+test("browser.capture scroll fails with empty document while the region shows no address", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region, home: "" });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await assert.rejects(view.request("browser.capture", { mode: "scroll" }), /empty document/);
+  assert.deepEqual(region.captureRequests, []);
+});
+
 test("browser.capture fails with empty document while the region shows no address", async (t) => {
   const region = createRegion();
   // An empty home address opens no document, so the region reports no address.

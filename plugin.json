@@ -299,13 +299,13 @@
       },
       {
         "name": "browser.capture",
-        "description": "Writes one PNG of the region viewport at device pixels under the logs/captures folder of the configuration directory, and returns {path} of the written file. Fails with the error empty document while the region shows no address.",
+        "description": "Writes one PNG under the logs/captures folder of the configuration directory and returns {path} of the written file: mode still is the region viewport at device pixels, and mode scroll is one PNG of the whole document. Fails with the error empty document while the region shows no address.",
         "params": {
           "type": "object",
           "properties": {
             "mode": {
               "type": "string",
-              "enum": ["still"]
+              "enum": ["still", "scroll"]
             }
           },
           "required": ["mode"]

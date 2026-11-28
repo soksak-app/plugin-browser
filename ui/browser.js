@@ -411,12 +411,13 @@ export async function mount(root, context) {
     if (typeof selector !== "string" || selector === "") throw new Error(`browser.boxes requires a selector, not ${JSON.stringify(selector)}`);
     return region.boxes(selector, properties);
   }));
-  // A still capture writes one PNG of the region viewport through the capture of the document region, which names the written file
-  // (docs/spec/capture.md#still). The command refuses a mode that it does not declare and a region without an address.
+  // A still capture writes one PNG of the region viewport, and a scroll capture one stitched PNG of the document, through the capture of the
+  // document region, which names the written file (docs/spec/capture.md). The command refuses a mode that it does not declare and a region
+  // without an address.
   context.exposure.command("browser.capture", reported("browser.capture", ({ mode }) => {
-    if (mode !== "still") throw new Error(`browser.capture mode ${mode} is not declared`);
+    if (mode !== "still" && mode !== "scroll") throw new Error(`browser.capture mode ${mode} is not declared`);
     if ((region.state?.url ?? "") === "") throw new Error("empty document");
-    return region.capture({ mode: "still" });
+    return region.capture({ mode });
   }));
   // A row of the 탭 section selects its tab through core.tab.select, with the identifiers of its request.
   context.exposure.command("browser.tab.select", reported("browser.tab.select", ({ tab }, options) => {

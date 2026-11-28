@@ -1,5 +1,6 @@
 # 변경 기록
 
+- P129.3: `browser.capture {mode: "scroll"}`를 정지 모드와 함께 선언하고, mode를 core의 영역 캡처에 넘긴다. core는 문서 전체를 이은 PNG 한 장을 `<config-dir>/logs/captures/` 아래에 쓴다. 선언되지 않은 mode는 거부하고, 주소가 없으면 정지 모드처럼 `empty document` 오류를 낸다. 검증: `test/capture.test.mjs`, `test/view.test.mjs`, `test/manifest.test.mjs`를 Red 후 Green으로 확인했다. 이 캡처를 공개하는 core 릴리스 전까지 unreleased다.
 - P129.1: `plugin.json`이 명령 `browser.capture {mode: "still"}`를 선언하고, 처리기가 문서 영역의 캡처로 영역 뷰포트의 PNG 한 장을 `<config-dir>/logs/captures/`에 쓰며 `{path}`를 반환한다. 영역이 주소 없이 열려 있으면 `empty document` 오류를 낸다. 선언되지 않은 mode는 영역에 묻기 전에 거부한다. 검증: `test/capture.test.mjs`와 `test/view.test.mjs`를 Red 후 Green으로 확인했다. 이 캡처를 공개하는 core 릴리스 전까지 unreleased다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - P138: 설정 `home`은 section `start`의 page item이며, kind `address`의 `Text`다 (core F1250). 저장 key는 그대로다.

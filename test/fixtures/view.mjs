@@ -131,13 +131,14 @@ export function createRegion({ history = false, restoredState = null } = {}) {
       if (region.boxRefuse !== null) throw new Error(region.boxRefuse);
       return { total: 1, truncated: false, boxes: [{ x: 10, y: 40, width: 100, height: 20, style: Object.fromEntries(properties.map((name) => [name, "13px"])) }] };
     },
-    // The capture of the host (docs/spec/native-surfaces.md#region-capture): the still mode writes one PNG under the configuration folder and
-    // answers its path; the path is named by the number of the capture. captureRefuse, when set, makes the capture fail with its text.
+    // The capture of the host (docs/spec/native-surfaces.md#region-capture): the still and scroll modes write one PNG under the configuration
+    // folder and answer its path; the path is named by the mode and the number of the capture. captureRefuse, when set, makes the capture
+    // fail with its text.
     capture: ({ options }) => {
       region.captureRequests.push(options);
       if (region.captureRefuse !== null) throw new Error(region.captureRefuse);
-      if (options.mode !== "still") throw new Error(`capture mode ${options.mode} is not served`);
-      return { path: `/config/logs/captures/still-${region.captureRequests.length}.png` };
+      if (options.mode !== "still" && options.mode !== "scroll") throw new Error(`capture mode ${options.mode} is not served`);
+      return { path: `/config/logs/captures/${options.mode}-${region.captureRequests.length}.png` };
     },
     post: () => null,
     subscribe: ({ stream }) => {

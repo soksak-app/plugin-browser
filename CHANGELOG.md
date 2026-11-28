@@ -1,5 +1,6 @@
 # Changelog
 
+- F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.
 - P113: The manifest test checks that the plugin declares no exposes.dom and that each element the page and the sections register is a declared element entry.
 - P137: The version is 0.0.30, which releases P135 and P136.
 - P136: The 탭 section reads each tab of `core.grid` by its member `tab` and selects the row of the tab whose `active` is true, so it lists the browser tabs of the card instead of `브라우저 탭 없음`. Verification: Red with a fixture in the shape of `core.grid` (`items: []`), then Green (197 of 197).

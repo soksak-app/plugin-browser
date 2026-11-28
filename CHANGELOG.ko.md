@@ -1,5 +1,6 @@
 # 변경 기록
 
+- F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - P138: 설정 `home`은 section `start`의 page item이며, kind `address`의 `Text`다 (core F1250). 저장 key는 그대로다.
 - P113: manifest test가 plugin이 exposes.dom을 선언하지 않고, page와 section이 등록하는 각 element가 선언된 element entry인지 검사한다.
 - P137: version은 0.0.30이고, P135와 P136을 release한다.

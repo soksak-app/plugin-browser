@@ -1,5 +1,6 @@
 # Changelog
 
+- P129.1: `plugin.json` declares the command `browser.capture {mode: "still"}`; its handler captures the region viewport through the document region capture of core, which writes one PNG under `<config-dir>/logs/captures/`, and replies with `{path}`. The command fails with `empty document` while the region shows no address, and refuses an undeclared mode before the region is asked. Verification: Red, then Green of `test/capture.test.mjs` and `test/view.test.mjs`. Unreleased until the core release that publishes the region capture.
 - F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.
 - P113: The manifest test checks that the plugin declares no exposes.dom and that each element the page and the sections register is a declared element entry.
 - P137: The version is 0.0.30, which releases P135 and P136.

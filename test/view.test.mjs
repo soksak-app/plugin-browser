@@ -86,6 +86,47 @@ test("a browser.boxes run through the channel asks the document region for the b
   assert.deepEqual(region.boxRequests, [{ selector: "h1", properties: ["font-size"] }]);
 });
 
+// The still capture of the region (docs/spec/capture.md#still): the command replies with the path that the host wrote.
+test("a browser.capture run through the channel captures the region and replies with the written path", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  assert.deepEqual(await view.request("browser.capture", { mode: "still" }), { path: "/config/logs/captures/still-1.png" });
+  assert.deepEqual(region.captureRequests, [{ mode: "still" }]);
+});
+
+test("browser.capture fails with empty document while the region shows no address", async (t) => {
+  const region = createRegion();
+  // An empty home address opens no document, so the region reports no address.
+  const view = await openTab(t, { region, home: "" });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await assert.rejects(view.request("browser.capture", { mode: "still" }), /empty document/);
+  assert.deepEqual(region.captureRequests, []);
+});
+
+test("browser.capture refuses a mode that the command does not declare before the document region is asked", async (t) => {
+  const region = createRegion();
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  await assert.rejects(view.request("browser.capture", { mode: "sequence" }), /browser\.capture mode sequence is not declared/);
+  assert.deepEqual(region.captureRequests, []);
+});
+
+test("a refusal of the document region for a capture reaches the caller of browser.capture", async (t) => {
+  const region = createRegion();
+  region.captureRefuse = "capture of the region failed: the region has no web view";
+  const view = await openTab(t, { region });
+  await view.load(TAB_PAGE);
+  await view.logged("plugin.browser.start");
+  await pushState(view, documentState("https://example.test/"));
+  await assert.rejects(view.request("browser.capture", { mode: "still" }), /capture of the region failed: the region has no web view/);
+});
+
 test("browser.boxes refuses a missing selector before the document region is asked", async (t) => {
   const region = createRegion();
   const view = await openTab(t, { region });

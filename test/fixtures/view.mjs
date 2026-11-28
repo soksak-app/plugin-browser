@@ -109,7 +109,7 @@ export const documentState = (url, change = {}) => ({
 export function createRegion({ history = false, restoredState = null } = {}) {
   // refuse, when set, makes the next subscribe fail with its text, as a region that refuses the subscription.
   // boxRefuse, when set, makes the next boxes call fail with its text; boxRequests records the selector and properties of each call.
-  const region = { name: "page", history, restoredState, refuse: null, boxRefuse: null, boxRequests: [], view: null, loads: [], zooms: [], subscriptions: [], unsubscribed: [] };
+  const region = { name: "page", history, restoredState, refuse: null, boxRefuse: null, boxRequests: [], captureRefuse: null, captureRequests: [], view: null, loads: [], zooms: [], subscriptions: [], unsubscribed: [] };
   // The handlers of the operations of the region, each named as the call of the view (document.<operation>) with its params.
   region.handlers = {
     attach: () => ({ history: region.history }),
@@ -130,6 +130,14 @@ export function createRegion({ history = false, restoredState = null } = {}) {
       region.boxRequests.push({ selector, properties });
       if (region.boxRefuse !== null) throw new Error(region.boxRefuse);
       return { total: 1, truncated: false, boxes: [{ x: 10, y: 40, width: 100, height: 20, style: Object.fromEntries(properties.map((name) => [name, "13px"])) }] };
+    },
+    // The capture of the host (docs/spec/native-surfaces.md#region-capture): the still mode writes one PNG under the configuration folder and
+    // answers its path; the path is named by the number of the capture. captureRefuse, when set, makes the capture fail with its text.
+    capture: ({ options }) => {
+      region.captureRequests.push(options);
+      if (region.captureRefuse !== null) throw new Error(region.captureRefuse);
+      if (options.mode !== "still") throw new Error(`capture mode ${options.mode} is not served`);
+      return { path: `/config/logs/captures/still-${region.captureRequests.length}.png` };
     },
     post: () => null,
     subscribe: ({ stream }) => {

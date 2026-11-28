@@ -298,6 +298,29 @@
         }
       },
       {
+        "name": "browser.capture",
+        "description": "Writes one PNG of the region viewport at device pixels under the logs/captures folder of the configuration directory, and returns {path} of the written file. Fails with the error empty document while the region shows no address.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["still"]
+            }
+          },
+          "required": ["mode"]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": ["path"]
+        }
+      },
+      {
         "name": "browser.tab.select",
         "description": "Selects a browser tab of the card that holds the 탭 section through core.tab.select, with the operation of the request.",
         "params": {

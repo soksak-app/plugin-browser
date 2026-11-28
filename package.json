@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@soksak/kit": "https://github.com/soksak-app/kit/releases/download/v0.0.14/soksak-kit-0.0.14.tgz",
+    "@soksak/window-check": "https://github.com/soksak-app/core/releases/download/v0.0.60/soksak-window-check-0.0.60.tgz",
     "jsdom": "^30.0.1"
   }
 }

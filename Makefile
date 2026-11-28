@@ -1,5 +1,5 @@
 # browser plugin repository 의 test 와 pack(docs/features.md). pack 은 pnpm pack 으로 release 를 쓴다.
-.PHONY: install test check pack check-push install-hooks
+.PHONY: install test check pack check-push check-app install-hooks
 
 # The installation stage (core docs/spec/plugins.md#repositories): it installs the locked dependencies; the tests, checks and packs consume them without installing.
 install:
@@ -27,6 +27,15 @@ pack:
 check-push:
 	pnpm exec sok-check commits "$(or $(RANGE),origin/main..HEAD)"
 	pnpm exec sok-check docs --range "$(or $(RANGE),origin/main..HEAD)"
+
+# check-app runs the window checks of e2e against the application (checklist P124). It first installs the browser release into a
+# disposable configuration directory through sok, then runs the checks with that directory. SOK is the sok of the application bundle.
+# The checks run only locally, because they need the application, and with a disposable HOME.
+CHECK_WORK ?= $(TMPDIR)/soksak-browser-check
+check-app:
+	@test -n "$(SOK)" -a -n "$(BROWSER_RELEASE)" || { echo "make check-app SOK=<sok> BROWSER_RELEASE=<tgz>" >&2; exit 2; }
+	node e2e/fixtures/install.mjs --sok "$(SOK)" --config-dir "$(CHECK_WORK)/config" --work "$(CHECK_WORK)" --plugin "$(BROWSER_RELEASE)"
+	SOKSAK_CONFIG_DIR="$(CHECK_WORK)/config" node --test --test-timeout=300000 e2e/
 
 # Sets this repository to use .githooks, which checks commit messages and records at commit time.
 install-hooks:

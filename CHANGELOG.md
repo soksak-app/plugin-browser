@@ -1,5 +1,6 @@
 # Changelog
 
+- P142: The version is 0.0.31, which releases P129.1, P129.2, P129.3, P138, P139, P140, P141 and F1250-6.
 - P141: `engines.soksak` is `^0.0.61`, the first core release that reads the member `maker`.
 - P129.1: The page test names the command `browser.capture` that `plugin.json` declares, so the command list of the test follows the declared commands.
 - P129.2: `browser.capture {mode: "sequence"}` is declared with the params `every`, `count` and `for`, and its result lists `frames` and `count`. The command passes the params to the region capture of core, which writes one PNG per interval under `<config-dir>/logs/captures/` and replies with `{frames, count}`. The command refuses a sequence without `count` or `for` before the region is asked, and the host refusal of an interval below the display minimum reaches the caller. The result schema no longer requires `path`, because a sequence replies with frames and a still or scroll capture with a path: the still test checks the property instead of the requirement. Verification: Red, then Green of `test/capture.test.mjs` and `test/view.test.mjs`. The entry is unreleased until core publishes the region capture.

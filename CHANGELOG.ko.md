@@ -1,5 +1,6 @@
 # 변경 기록
 
+- P142: version은 0.0.31이고, P129.1, P129.2, P129.3, P138, P139, P140, P141, F1250-6를 release한다.
 - P141: `engines.soksak`은 member `maker`를 읽는 첫 core release인 `^0.0.61`이다.
 - P140: package.json의 repository 필드는 registry가 요구하는 https://github.com/soksak-app/plugin-browser 형식이다.
 - P129.1: page test가 `plugin.json`이 선언하는 명령 `browser.capture`를 나열하므로, test의 명령 목록이 선언된 명령을 따른다.

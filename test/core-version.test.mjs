@@ -13,11 +13,10 @@ test("the core compatibility documents state the engines.soksak that the package
   );
 });
 
-// The package requires core 0.0.41, the core release whose plugin API SDK the view tests pin (P128): its view test host runs the
-// view tests, and its view log records carry the surface. History: core 0.0.39 and earlier accept only the exposes kinds status,
-// commands and dom, so they refuse the exposes.element of plugin.json (P113).
-test("the package requires core 0.0.41, the SDK release that the view tests pin (P128)", () => {
-  assert.equal(pkg.engines.soksak, "^0.0.41");
+// Core 0.0.61 is the first core release whose plugin reader knows the member maker of plugin.json; core 0.0.60 and earlier
+// refuse a manifest with a member that their table does not list. The later requirements of earlier releases hold within it.
+test("the package requires core 0.0.61, the first core release that reads the member maker (P141)", () => {
+  assert.equal(pkg.engines.soksak, "^0.0.61");
 });
 
 // A range ^0.0.z admits core 0.0.z and every later 0.0 release (core docs/spec/installation.md#versions-and-ranges), so the

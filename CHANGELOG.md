@@ -1,5 +1,6 @@
 # Changelog
 
+- P143: `@soksak/window-check` comes from core v0.0.61, the release that the `engines.soksak` range names.
 - P142: The version is 0.0.31, which releases P129.1, P129.2, P129.3, P138, P139, P140, P141 and F1250-6.
 - P141: `engines.soksak` is `^0.0.61`, the first core release that reads the member `maker`.
 - P129.1: The page test names the command `browser.capture` that `plugin.json` declares, so the command list of the test follows the declared commands.

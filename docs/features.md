@@ -1,5 +1,6 @@
 # Features
 
+- [o] P143 — P1: `@soksak/window-check` comes from a core release in the `engines.soksak` range `^0.0.61` (core docs/spec/plugins.md). Input: `package.json` named an earlier core release of it. Expected: it is the release file of core v0.0.61, and the lockfile follows it. Result: `make test` (214 tests) and `make check` pass.
 - [o] P142 — P0: Release P129.1, P129.2, P129.3, P138, P139, P140, P141 and F1250-6. The version is 0.0.31; the release run of main publishes it.
 - [o] P141 — P0: `engines.soksak` is `^0.0.61`, the first core release whose plugin reader knows the member `maker`. Behavior: the range `^0.0.41` admitted core 0.0.60, which refuses a manifest with a member that its table does not list, so that core refused `maker`. Expected: the range starts at 0.0.61.
 - [o] P140 — P1: The package.json repository field names the repository by its https address, https://github.com/soksak-app/plugin-browser, the form that the registry requires. Input: the field held the npm form git+https://github.com/soksak-app/plugin-browser.git. Behavior: the field holds https://github.com/soksak-app/plugin-browser. Verified: make check passes.

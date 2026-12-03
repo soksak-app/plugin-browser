@@ -1,5 +1,6 @@
 # 기능
 
+- [o] P143 — P1: `@soksak/window-check`는 `engines.soksak` 범위 `^0.0.61` 안의 core release에서 온다(core docs/spec/plugins.md). 입력: `package.json`이 그 이전 core release를 가리켰다. 기대: core v0.0.61의 release 파일이고, lockfile이 이를 따른다. 결과: `make test`(시험 214개)와 `make check`가 통과한다.
 - [o] P142 — P0: P129.1, P129.2, P129.3, P138, P139, P140, P141, F1250-6를 release한다. version은 0.0.31이고 main의 release run이 게시한다.
 - [o] P141 — P0: `engines.soksak`은 `^0.0.61`이며, plugin reader가 member `maker`를 아는 첫 core release다. 동작: 범위 `^0.0.41`는 core 0.0.60을 허용했는데, 그 core는 표에 없는 member를 가진 manifest를 거부하므로 `maker`를 거부했다. 기대: 범위는 0.0.61에서 시작한다.
 - [o] P140 — P1: package.json의 repository 필드는 registry가 요구하는 https 주소 https://github.com/soksak-app/plugin-browser로 저장소를 적는다. 입력: 필드가 npm 형식 git+https://github.com/soksak-app/plugin-browser.git였다. 동작: 필드는 https://github.com/soksak-app/plugin-browser를 담는다. 검증: make check 통과.

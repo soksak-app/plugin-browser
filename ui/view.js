@@ -73,6 +73,9 @@ export function createViewContext({ bridge, start, report, diagnostics = null })
       },
       // The state of the surface is the state that the workbench keeps; the page of a view reports no phase.
       status: { report: () => {} },
+      // A view of a modal shows a page over the window, which core opens and the person or the page closes (core
+      // docs/spec/plugins.md#presentations); the start value dialog of a modal has the name @modal. A tab has none.
+      modal: start.dialog?.name === "@modal" ? { close: () => calls.request("runtime.dialog.close", { result: null }) } : null,
     },
   };
 }

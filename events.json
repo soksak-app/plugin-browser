@@ -24,7 +24,7 @@
           "source"
         ]
       },
-      "description": "A browser surface mounted; url is the address it opens (empty when none) and source is restored for the address of the tab state, home for the home setting, or history for a region that restored the session history of an unloaded tab, which loads nothing."
+      "description": "A browser surface mounted; url is the address it opens (empty when none) and source is restored for the address of the tab state, params for the parameter url that opened the tab or the modal, home for the home setting, or history for a region that restored the session history of an unloaded tab, which loads nothing."
     },
     "plugin.browser.command": {
       "layer": "plugin",
@@ -210,6 +210,42 @@
         "required": ["sequence", "documentTimeOriginMs", "firstResizeAtMs", "resizeAtMs", "resizeCount", "frameTimeMs", "width", "height"]
       },
       "description": "A diagnostic-only view document root size was read at the next animation frame after ResizeObserver. Multiple resize deliveries before that frame are represented by their first and latest source timestamps and a positive count; the frame timestamp is no earlier than the latest resize. This records size, not physical presentation."
+    },
+    "plugin.browser.modal.done": {
+      "layer": "plugin",
+      "class": "lifecycle",
+      "level": "info",
+      "fields": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "description": "The page of a modal reached the callback of the program that opened it, the loopback address url, and the modal shows that it is done."
+    },
+    "plugin.browser.modal.close": {
+      "layer": "plugin",
+      "class": "lifecycle",
+      "level": "info",
+      "fields": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "description": "A modal whose page reached the callback url closes after it showed that it is done."
     }
   }
 }

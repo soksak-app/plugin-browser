@@ -6,7 +6,17 @@
   "mark": "www",
   "events": "events.json",
   "icon": "<rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"2\"/><path d=\"M2 6.25h12M4.3 4.6h.01M6.1 4.6h.01\"/>",
+  "categories": ["web"],
   "surface": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "presentations": ["tab", "modal"],
     "unload": {
       "format": 1,
       "maxBytes": 16384
@@ -255,6 +265,17 @@
         }
       },
       {
+        "name": "browser.modal.keep",
+        "description": "Keeps a modal open whose page reached the callback of the program that opened it, cancelling its close; returns whether a close was waiting.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "boolean"
+        }
+      },
+      {
         "name": "browser.reload",
         "description": "Reloads the document and returns whether a document was loaded.",
         "params": {
@@ -371,6 +392,10 @@
       {
         "name": "browser.document",
         "description": "The element the document region occupies."
+      },
+      {
+        "name": "browser.modal.done",
+        "description": "The line of a modal whose page reached the callback of the program that opened it, with the button that keeps the modal open."
       },
       {
         "name": "browser.empty",

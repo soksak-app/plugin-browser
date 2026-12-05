@@ -9,7 +9,10 @@ const ICONS = {
 };
 const icon = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
 
-const css = `:host{display:flex;height:100%;flex-direction:column;background:var(--card);color:var(--fg);font:12px/1.4 var(--font)}#bar{display:flex;gap:4px;padding:4px 6px;border-bottom:1px solid var(--rule);background:var(--card)}#bar button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:var(--r-xs);background:transparent;color:var(--muted);cursor:pointer}#bar button:hover:not(:disabled){background:var(--inset);color:var(--fg)}#bar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}#bar{align-items:center}input{flex:1;min-width:0;background:transparent;color:inherit;border:var(--bw) solid var(--edge);border-radius:5px;padding:3px 8px}input:focus{outline:none;border-color:var(--focus)}#document,#empty{flex:1;min-height:0}#empty{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--muted);cursor:text}[hidden]{display:none!important}`;
+// The loopback hosts of a callback address, and the time that a done modal stays before it closes (docs/spec/modal.md).
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+const DONE_MS = 3000;
+const css = `:host{display:flex;height:100%;flex-direction:column;background:var(--card);color:var(--fg);font:12px/1.4 var(--font)}#bar{display:flex;gap:4px;padding:4px 6px;border-bottom:1px solid var(--rule);background:var(--card)}#bar button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:var(--r-xs);background:transparent;color:var(--muted);cursor:pointer}#bar button:hover:not(:disabled){background:var(--inset);color:var(--fg)}#bar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}#bar{align-items:center}input{flex:1;min-width:0;background:transparent;color:inherit;border:var(--bw) solid var(--edge);border-radius:5px;padding:3px 8px}input:focus{outline:none;border-color:var(--focus)}#document,#empty{flex:1;min-height:0}#empty{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--muted);cursor:text}#done{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--rule);background:var(--card);color:var(--fg)}#done button{border:var(--bw) solid var(--edge);border-radius:5px;background:transparent;color:inherit;padding:2px 8px;cursor:pointer}[hidden]{display:none!important}`;
 
 // The document region keeps at most 200 request entries (docs/spec/native-surfaces.md#document-streams), and the status keeps the same bound.
 const REQUEST_LOG_LIMIT = 200;
@@ -106,7 +109,7 @@ const tabsOf = (grid, surface) => {
 const EMPTY_INSTRUCTION = "주소를 입력하세요";
 
 export async function mount(root, context) {
-  root.innerHTML = `<style>${css}</style><div id="bar"><button data-command="browser.back" aria-label="뒤로">${icon("chevron-left")}</button><button data-command="browser.forward" aria-label="앞으로">${icon("chevron-right")}</button><button data-command="browser.reload" aria-label="새로 고침">${icon("rotate-cw")}</button><input id="address" data-expose="browser.address" aria-label="주소"></div><div id="document" data-expose="browser.document"></div><div id="empty" data-expose="browser.empty" data-command="browser.address.select">${EMPTY_INSTRUCTION}</div>`;
+  root.innerHTML = `<style>${css}</style><div id="bar"><button data-command="browser.back" aria-label="뒤로">${icon("chevron-left")}</button><button data-command="browser.forward" aria-label="앞으로">${icon("chevron-right")}</button><button data-command="browser.reload" aria-label="새로 고침">${icon("rotate-cw")}</button><input id="address" data-expose="browser.address" aria-label="주소"></div><div id="done" data-expose="browser.modal.done" hidden><span id="done-text"></span><button data-command="browser.modal.keep">열어 두기</button></div><div id="document" data-expose="browser.document"></div><div id="empty" data-expose="browser.empty" data-command="browser.address.select">${EMPTY_INSTRUCTION}</div>`;
   const emitEvent = createEmitter(context.runtime, "browser");
   const address = root.querySelector("#address");
   const area = root.querySelector("#document");
@@ -129,6 +132,12 @@ export async function mount(root, context) {
   }
   // default: a new tab has no stored address.
   const restored = stored?.url ?? null;
+  // The address that the tab or the modal opens with, the parameter url of the category web (core docs/spec/plugins.md#plugin-categories).
+  // default: a tab that no address opened has no parameter url.
+  const opened = context.tab.params?.url ?? null;
+  if (opened !== null && (typeof opened !== "string" || !/^https?:\/\/[^/]/i.test(opened))) {
+    throw new Error(`the parameter url of browser tab ${context.surfaceId} is no http or https address: ${JSON.stringify(opened)}`);
+  }
   // 첫 클릭으로 얻은 전체 선택은 뗄 때까지 유지하고 이후 클릭은 캐럿 이동을 허용한다.
   let selecting = false;
   const beginSelection = () => { selecting = root.activeElement !== address; };
@@ -220,8 +229,37 @@ export async function mount(root, context) {
   const endFirstReads = (reason) => {
     for (const end of [...firstReads]) end(reason);
   };
+  // A modal that a program opened for a sign-in ends where the page reaches the callback of the program on this computer: an http address
+  // of a loopback host whose origin is not the origin that the modal opened with (docs/spec/modal.md). The page then shows that it is done,
+  // and the modal closes after DONE_MS unless the person keeps it.
+  const done = root.querySelector("#done");
+  const doneText = root.querySelector("#done-text");
+  const openedOrigin = opened === null ? null : new URL(opened).origin;
+  let completion = null;
+  const reachedCallback = (state) => {
+    if (context.modal === null || completion !== null || state.loading || state.error !== null) return false;
+    let url;
+    try {
+      url = new URL(state.url);
+    } catch {
+      // silent: an address that does not parse, such as the empty address before the first load, is no callback.
+      return false;
+    }
+    return url.protocol === "http:" && LOOPBACK.has(url.hostname) && url.origin !== openedOrigin;
+  };
+  const complete = (state) => {
+    completion = { url: state.url, timer: setTimeout(() => {
+      completion.timer = null;
+      emitEvent("info", "plugin.browser.modal.close", { url: completion.url });
+      context.modal.close().catch((error) => reportError("modal close", error));
+    }, DONE_MS) };
+    emitEvent("info", "plugin.browser.modal.done", { url: state.url });
+    doneText.textContent = `완료되었습니다. ${DONE_MS / 1000}초 뒤에 닫습니다.`;
+    done.hidden = false;
+  };
   const show = ({ history: sessionHistory, ...state }) => {
     if (state.error === PAGE_ENDED) endFirstReads(PAGE_ENDED);
+    if (reachedCallback(state)) complete(state);
     observe(state);
     current = state;
     tabTitle(state);
@@ -404,6 +442,15 @@ export async function mount(root, context) {
   })));
   context.exposure.command("browser.back", reported("browser.back", navigated(() => region.back())));
   context.exposure.command("browser.forward", reported("browser.forward", navigated(() => region.forward())));
+  // The person keeps the modal open after its page reached the callback: the close that the completion started is cancelled.
+  context.exposure.command("browser.modal.keep", reported("browser.modal.keep", () => {
+    if (completion === null || completion.timer === null) return false;
+    clearTimeout(completion.timer);
+    completion.timer = null;
+    doneText.textContent = "완료되었습니다.";
+    done.querySelector("button").hidden = true;
+    return true;
+  }));
   context.exposure.command("browser.reload", reported("browser.reload", navigated(() => region.reload())));
   context.exposure.command("browser.stop", reported("browser.stop", () => region.stop()));
   // A box query is answered by the document region once, with the reply or the refusal of the host (docs/spec/calls.md#box-query).
@@ -450,12 +497,14 @@ export async function mount(root, context) {
     emitEvent("info", "plugin.browser.start", { url: restored ?? "", source: "history" });
   } else {
     // default: a new tab has no stored address (restored) and opens the setting home. The read is a call of the view channel.
-    const start = restored ?? (await context.runtime.settings.read()).home;
-    emitEvent("info", "plugin.browser.start", { url: start, source: restored === null ? "home" : "restored" });
+    // A tab or a modal that an address opened opens it; the stored address of a restored tab comes first.
+    const start = restored ?? opened ?? (await context.runtime.settings.read()).home;
+    emitEvent("info", "plugin.browser.start", { url: start, source: restored !== null ? "restored" : opened !== null ? "params" : "home" });
     if (start !== "") await region.load(start);
   }
   context.status.report("ready");
   return { async dispose() {
+    if (completion?.timer != null) clearTimeout(completion.timer);
     await disposeDiagnostics();
     address.removeEventListener("pointerdown", beginSelection);
     address.removeEventListener("mouseup", retainSelection);

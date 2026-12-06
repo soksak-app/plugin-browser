@@ -18,3 +18,7 @@ make install-hooks                                  # clone 후 한 번: commit 
 Checklist는 [docs/features.md](docs/features.md)다.
 
 Spec은 [docs/spec/core-compatibility.ko.md](docs/spec/core-compatibility.ko.md), unload 너머로 각 view가 유지하는 것을 적은 [docs/spec/unload.ko.md](docs/spec/unload.ko.md), view 의 각 call 과 대기가 어떻게 끝나는지 적은 [docs/spec/calls.ko.md](docs/spec/calls.ko.md)다.
+
+## Release
+
+`main` push와 pull request는 `.github/workflows/ci.yml`의 검사를 실행하고, push는 아무것도 release하지 않는다. 사람이 로컬에서 확인한 뒤 `gh workflow run release.yml -R soksak-app/plugin-browser --ref main`으로 release를 시작한다. 그 run은 같은 검사를 실행하고, kit의 release gate는 원격에 tag가 없을 때만 `package.json`이 선언한 version을 release한다.

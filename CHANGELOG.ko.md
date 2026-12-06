@@ -1,5 +1,6 @@
 # 변경 기록
 
+- P146: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R soksak-app/plugin-browser --ref main`으로 release를 시작한다.
 - P143: `@soksak/window-check`는 `engines.soksak` 범위가 가리키는 core v0.0.61에서 온다.
 - P142: version은 0.0.31이고, P129.1, P129.2, P129.3, P138, P139, P140, P141, F1250-6를 release한다.
 - P141: `engines.soksak`은 member `maker`를 읽는 첫 core release인 `^0.0.61`이다.

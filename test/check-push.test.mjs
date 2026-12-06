@@ -21,7 +21,8 @@ test("CI runs make check-push on the range of its event and no kit command of it
   assert.match(ci, /^ {10}fetch-depth: 0$/m, "the checkout of ci.yml must fetch every commit of the pushed range");
   const step = /^ {6}- name: Pushed range\n {8}if: ([^\n]*)\n {8}run: ([^\n]*)$/m.exec(ci);
   assert.ok(step, "ci.yml has no Pushed range step");
-  assert.equal(step[1], "github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'");
+  // A dispatched release run has no pushed range; the push of those commits already checked them.
+  assert.equal(step[1], "github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')");
   assert.equal(step[2], "make check-push RANGE=${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}");
   assert.doesNotMatch(ci, /sok-check/, "ci.yml must run the kit commands through the Makefile");
 });

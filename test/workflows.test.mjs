@@ -51,7 +51,8 @@ for (const [file, steps] of Object.entries(WORKFLOWS)) {
   });
 }
 
-// The release starts on a push to main, runs ci.yml and the release gate, and writes the release with pnpm pack; it downloads
+// A person starts the release (gh workflow run release.yml --ref main), and a push to main runs only ci.yml. The release
+// runs ci.yml and the release gate, and writes the release with pnpm pack; it downloads
 // no core release, no workflow checks out another repository, and the dependency on core is the packed release file of the core
 // release that package.json pins (core docs/spec/plugins.md).
 const RELEASE_TEXT = readFileSync(path.join(ROOT, ".github", "workflows", "release.yml"), "utf8");
@@ -61,12 +62,15 @@ const PLUGIN_API = "@soksak/plugin-api";
 // The core version is the one that engines.soksak names (P128), so the pin is the release download URL of that version.
 const CORE_VERSION = /^\^(0\.0\.\d+)$/.exec(manifest.engines.soksak)?.[1];
 
-test("the release starts on a push to main and runs ci.yml and the release gate", () => {
-  assert.match(RELEASE_TEXT, /^on:\n {2}push:\n {4}branches: \[main\]\n/m, "release.yml must start on a push to main");
+test("a person starts the release, a push to main runs only the checks, and the release runs ci.yml and the release gate", () => {
+  assert.match(RELEASE_TEXT, /^on:\n {2}workflow_dispatch:\n(?! )/m, "release.yml must start only on workflow_dispatch");
+  assert.doesNotMatch(RELEASE_TEXT, /^ {2}push:/m, "release.yml must not start on a push");
   assert.doesNotMatch(RELEASE_TEXT, /^\s*tags:/m, "release.yml must not start on a pushed tag");
   assert.match(RELEASE_TEXT, /^\s*uses: \.\/\.github\/workflows\/ci\.yml$/m, "release.yml must run ci.yml as its checks");
   const ci = readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /^on:\n(?: {2}.+\n)* {2}workflow_call:/m, "ci.yml must be callable by release.yml");
+  assert.match(ci, /^on:\n {2}push:\n {4}branches: \[main\]\n/m, "ci.yml must run on a push to main");
+  assert.match(ci, /github\.event_name == 'push' && github\.event\.before/, "the pushed range step must run only on a push or a pull request");
   assert.match(RELEASE_TEXT, /sok-check release package\.json docs\/features\.md/, "release.yml must run the release gate");
   assert.match(RELEASE_TEXT, /git ls-remote origin refs\/heads\/main/, "the release must require the run commit to be the head of main");
   assert.match(RELEASE_TEXT, /git ls-remote --tags origin "refs\/tags\/v\$VERSION"/, "the release must require the tag to be absent");

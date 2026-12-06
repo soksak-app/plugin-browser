@@ -1,5 +1,6 @@
 # Changelog
 
+- P146: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R soksak-app/plugin-browser --ref main`.
 - P143: `@soksak/window-check` comes from core v0.0.61, the release that the `engines.soksak` range names.
 - P142: The version is 0.0.31, which releases P129.1, P129.2, P129.3, P138, P139, P140, P141 and F1250-6.
 - P141: `engines.soksak` is `^0.0.61`, the first core release that reads the member `maker`.

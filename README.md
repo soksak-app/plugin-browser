@@ -18,3 +18,7 @@ make install-hooks                                  # once after cloning: check 
 The checklist is [docs/features.md](docs/features.md).
 
 The specifications are [docs/spec/core-compatibility.md](docs/spec/core-compatibility.md), [docs/spec/unload.md](docs/spec/unload.md), which states what each view keeps across an unload, and [docs/spec/calls.md](docs/spec/calls.md), which states how each call and wait of a view ends.
+
+## Release
+
+A push to `main` and a pull request run the checks of `.github/workflows/ci.yml`, and a push releases nothing. A person starts a release after verifying it locally with `gh workflow run release.yml -R soksak-app/plugin-browser --ref main`; the run runs the same checks, and the release gate of the kit releases the version that `package.json` declares only when the remote has no tag of it.

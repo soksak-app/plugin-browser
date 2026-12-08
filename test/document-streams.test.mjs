@@ -229,15 +229,18 @@ test("browser.requests shows an error when its log sheds entries that the region
   await view.close();
 });
 
-test("a document title longer than a tab title takes is cut with an ellipsis to 256 UTF-16 units, and shows no error", async (t) => {
+test("a document title longer than a tab title takes is cut with an ellipsis to 256 characters, and shows no error", async (t) => {
   const { view } = await mountBrowser(t);
   const base = { url: "https://e.test/", link: "", error: null, loading: false, history: { entries: [], index: -1 },
     elements: { nodes: [], total: 0, truncated: false }, requests: { entries: [], dropped: 0 } };
   await pushState(view, { ...base, title: "t".repeat(257) });
   assert.equal(lastOf(callsOf(view, "tab.title")), `${"t".repeat(255)}…`);
-  // core tab.title counts UTF-16 units: 200 characters outside the basic plane are 400 units, cut before a character, not inside one.
-  await pushState(view, { ...base, title: "😀".repeat(200) });
-  assert.equal(lastOf(callsOf(view, "tab.title")), `${"😀".repeat(127)}…`);
+  // A tab title counts Unicode scalar values (core docs/spec/plugins.md#tab-reports): 256 characters outside the basic plane are
+  // kept whole, and 300 are cut to 255 and the ellipsis.
+  await pushState(view, { ...base, title: "😀".repeat(256) });
+  assert.equal(lastOf(callsOf(view, "tab.title")), "😀".repeat(256));
+  await pushState(view, { ...base, title: "😀".repeat(300) });
+  assert.equal(lastOf(callsOf(view, "tab.title")), `${"😀".repeat(255)}…`);
   assert.deepEqual(callsOf(view, "tab.error"), [], "a long title is not an error");
   await view.close();
 });

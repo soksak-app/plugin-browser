@@ -229,14 +229,15 @@ test("browser.requests shows an error when its log sheds entries that the region
   await view.close();
 });
 
-test("a tab title longer than 256 characters is refused with an error, and the tab shows its name", async (t) => {
+test("a document title longer than a tab title takes is cut with an ellipsis to 256 UTF-16 units, and shows no error", async (t) => {
   const { view } = await mountBrowser(t);
-  const state = { url: "https://e.test/", title: "t".repeat(257), link: "", error: null, loading: false, history: { entries: [], index: -1 },
+  const base = { url: "https://e.test/", link: "", error: null, loading: false, history: { entries: [], index: -1 },
     elements: { nodes: [], total: 0, truncated: false }, requests: { entries: [], dropped: 0 } };
-  await pushState(view, state);
-  assert.deepEqual(lastOf(callsOf(view, "tab.title")), null, "the title was cut or kept");
-  const errors = callsOf(view, "tab.error");
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /title/);
+  await pushState(view, { ...base, title: "t".repeat(257) });
+  assert.equal(lastOf(callsOf(view, "tab.title")), `${"t".repeat(255)}…`);
+  // core tab.title counts UTF-16 units: 200 characters outside the basic plane are 400 units, cut before a character, not inside one.
+  await pushState(view, { ...base, title: "😀".repeat(200) });
+  assert.equal(lastOf(callsOf(view, "tab.title")), `${"😀".repeat(127)}…`);
+  assert.deepEqual(callsOf(view, "tab.error"), [], "a long title is not an error");
   await view.close();
 });

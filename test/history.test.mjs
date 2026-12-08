@@ -84,8 +84,7 @@ test("the tab title is the document title, or the address without one, and is re
   state("https://a.test/plain", "");
   state("https://a.test/long", `a\u0007b${"x".repeat(300)}`);
   state("", "");
-  // A title of more than 256 characters is refused, not cut: the tab shows its name and the refusal is the tab error.
-  assert.deepEqual(titles.slice(-4), ["One", "https://a.test/plain", null, null]);
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /the title has 302 characters/);
+  // A document title longer than a tab title takes is cut with an ellipsis to 256 characters; it is a title of the page, not an error.
+  assert.deepEqual(titles.slice(-4), ["One", "https://a.test/plain", `ab${"x".repeat(253)}…`, null]);
+  assert.equal(errors.length, 0);
 });

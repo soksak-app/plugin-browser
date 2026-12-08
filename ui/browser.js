@@ -193,21 +193,14 @@ export async function mount(root, context) {
     const text = `${where} · ${errorText(error)}`;
     context.tab.error(text.length > 1024 ? `${text.slice(0, 1023)}…` : text);
   };
-  // The title is the document title, or the address when the title is empty; control characters are removed. A title longer
-  // than the 256 UTF-16 units that core tab.title takes is a title of the page, not an error: it is cut before the character
-  // that would pass 255 units, never inside one, and ends with an ellipsis, as the footer cuts a long link (P148).
+  // The title is the document title, or the address when the title is empty; control characters are removed. A document title is
+  // input that neither the person nor the plugin can change, so a title longer than the 256 characters that core tab.title takes,
+  // counted in Unicode scalar values, is cut for its display and is not an error: its first 255 characters and an ellipsis, as the
+  // footer cuts a long link (P148).
   const tabTitle = (state) => {
-    const text = (state.title || state.url).replace(/[\u0000-\u001f\u007f-\u009f]/g, "");
-    if (text.length <= 256) {
-      context.tab.title(text === "" ? null : text);
-      return;
-    }
-    let kept = "";
-    for (const character of text) {
-      if (kept.length + character.length > 255) break;
-      kept += character;
-    }
-    context.tab.title(`${kept}…`);
+    const characters = [...(state.title || state.url).replace(/[\u0000-\u001f\u007f-\u009f]/g, "")];
+    if (characters.length === 0) context.tab.title(null);
+    else context.tab.title(characters.length <= 256 ? characters.join("") : `${characters.slice(0, 255).join("")}…`);
   };
   // 카드 발은 포인터 아래 링크의 주소를 보인다. 1024자보다 긴 주소는 앞 1023자와 말줄임표로 보인다.
   const tabFooter = (link) => {
